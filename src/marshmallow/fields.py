@@ -566,59 +566,10 @@ class Nested(Field):
     @property
     def schema(self) -> Schema:
         """The nested Schema object."""
-        if not self._schema:
-            # defer the import of `marshmallow.schema` to avoid circular imports
-            from marshmallow.schema import Schema, SchemaMeta  # noqa: PLC0415
-
-            nested = self.nested
-            if callable(nested) and not isinstance(nested, SchemaMeta):
-                nested = nested()
-
-            if isinstance(nested, dict):
-                nested = Schema.from_dict(nested)
-
-            if isinstance(nested, Schema):
-                self._schema = copy.copy(nested)
-                # Respect only and exclude and many passed from parent and re-initialize fields
-                set_class = typing.cast("type[set]", self._schema.set_class)
-                if self.only is not None:
-                    if self._schema.only is not None:
-                        original = self._schema.only
-                    else:  # only=None -> all fields
-                        original = self._schema.fields.keys()
-                    self._schema.only = set_class(self.only) & set_class(original)
-                if self.exclude:
-                    original = self._schema.exclude
-                    self._schema.exclude = set_class(self.exclude) | set_class(original)
-                if self.many is not None:
-                    self._schema.many = self.many
-                self._schema._init_fields()
-            else:
-                if isinstance(nested, type) and issubclass(nested, Schema):
-                    schema_class: type[Schema] = nested
-                elif not isinstance(nested, (str, bytes)):
-                    raise ValueError(
-                        "`Nested` fields must be passed a "
-                        f"`Schema`, not {nested.__class__}."
-                    )
-                else:
-                    schema_class = class_registry.get_class(nested, all=False)
-                self._schema = schema_class(
-                    many=bool(self.many),
-                    only=self.only,
-                    exclude=self.exclude,
-                    load_only=self._nested_normalized_option("load_only"),
-                    dump_only=self._nested_normalized_option("dump_only"),
-                )
-        return self._schema
+        pass
 
     def _nested_normalized_option(self, option_name: str) -> list[str]:
-        nested_field = f"{self.name}."
-        return [
-            field.split(nested_field, 1)[1]
-            for field in getattr(self.root, option_name, set())
-            if field.startswith(nested_field)
-        ]
+        pass
 
     def _serialize(self, nested_obj, attr, obj, **kwargs):
         # Load up the schema first. This allows a RegistryError to be raised
@@ -709,8 +660,7 @@ class Pluck(Nested):
 
     @property
     def _field_data_key(self) -> str:
-        only_field = self.schema.fields[self.field_name]
-        return only_field.data_key or self.field_name
+        pass
 
     def _serialize(self, nested_obj, attr, obj, **kwargs):
         ret = super()._serialize(nested_obj, attr, obj, **kwargs)

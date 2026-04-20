@@ -104,75 +104,7 @@ class URL(Validator):
         def _regex_generator(
             self, *, relative: bool, absolute: bool, require_tld: bool
         ) -> re.Pattern[str]:
-            hostname_variants = [
-                # a normal domain name, expressed in [A-Z0-9] chars (plus unicode letters)
-                # with hyphens allowed only in the middle
-                # note that the regex will be compiled with IGNORECASE, so these are upper and lowercase chars
-                (
-                    r"(?:[A-Z0-9"
-                    + _UNICODE_LETTERS
-                    + r"](?:[A-Z0-9"
-                    + _UNICODE_LETTERS
-                    + r"-]{0,61}[A-Z0-9"
-                    + _UNICODE_LETTERS
-                    + r"])?\.)+"
-                    r"(?:[A-Z"
-                    + _UNICODE_LETTERS
-                    + r"]{2,6}\.?|[A-Z0-9"
-                    + _UNICODE_LETTERS
-                    + r"-]{2,}\.?)"
-                ),
-                # or the special string 'localhost'
-                r"localhost",
-                # or IPv4
-                r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}",
-                # or IPv6
-                r"\[[A-F0-9]*:[A-F0-9:]+\]",
-            ]
-            if not require_tld:
-                # allow dotless hostnames
-                hostname_variants.append(
-                    r"(?:[A-Z0-9"
-                    + _UNICODE_LETTERS
-                    + r"](?:[A-Z0-9"
-                    + _UNICODE_LETTERS
-                    + r"-]{0,61}[A-Z0-9"
-                    + _UNICODE_LETTERS
-                    + r"])?\.?)"
-                )
-
-            absolute_part = "".join(
-                (
-                    # scheme (e.g. 'https://', 'ftp://', etc)
-                    # this is validated separately against allowed schemes, so in the regex
-                    # we simply want to capture its existence
-                    r"(?:[a-z0-9\.\-\+]*)://",
-                    # userinfo, for URLs encoding authentication
-                    # e.g. 'ftp://foo:bar@ftp.example.org/'
-                    r"(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?",
-                    # netloc, the hostname/domain part of the URL plus the optional port
-                    r"(?:",
-                    "|".join(hostname_variants),
-                    r")",
-                    r"(?::\d+)?",
-                )
-            )
-            relative_part = r"(?:/?|[/?]\S+)\Z"
-
-            if relative:
-                if absolute:
-                    parts: tuple[str, ...] = (
-                        r"^(",
-                        absolute_part,
-                        r")?",
-                        relative_part,
-                    )
-                else:
-                    parts = (r"^", relative_part)
-            else:
-                parts = (r"^", absolute_part, relative_part)
-
-            return re.compile("".join(parts), re.IGNORECASE)
+            pass
 
         def __call__(
             self, *, relative: bool, absolute: bool, require_tld: bool
@@ -640,18 +572,7 @@ class OneOf(Validator):
             choice. In the latter case, the string specifies the name
             of an attribute of the choice objects. Defaults to `str()`.
         """
-        valuegetter = valuegetter if callable(valuegetter) else attrgetter(valuegetter)
-        choices = tuple(self.choices)
-        labels = tuple(self.labels)
-        # Pad labels with empty strings if fewer than choices, truncate if more
-        padded_labels = labels[: len(choices)] + ("",) * max(
-            0, len(choices) - len(labels)
-        )
-
-        return (
-            (valuegetter(choice), label)
-            for choice, label in zip(choices, padded_labels, strict=True)
-        )
+        pass
 
 
 class ContainsOnly(OneOf):

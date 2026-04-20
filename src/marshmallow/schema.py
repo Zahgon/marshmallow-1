@@ -476,10 +476,7 @@ class Schema(metaclass=SchemaMeta):
 
         .. versionadded:: 3.0.0
         """
-        Meta = type(
-            "GeneratedMeta", (getattr(cls, "Meta", object),), {"register": False}
-        )
-        return type(name, (cls,), {**fields.copy(), "Meta": Meta})
+        pass
 
     ##### Override-able methods #####
 
@@ -503,7 +500,7 @@ class Schema(metaclass=SchemaMeta):
         .. versionchanged:: 3.0.0a1
             Changed position of ``obj`` and ``attr``.
         """
-        return get_value(obj, attr, default)
+        pass
 
     ##### Serialization/Deserialization API #####
 
@@ -591,8 +588,7 @@ class Schema(metaclass=SchemaMeta):
             A :exc:`ValidationError <marshmallow.exceptions.ValidationError>` is raised
             if ``obj`` is invalid.
         """
-        serialized = self.dump(obj, many=many)
-        return self.opts.render_module.dumps(serialized, *args, **kwargs)
+        pass
 
     def _deserialize(
         self,
@@ -671,12 +667,7 @@ class Schema(metaclass=SchemaMeta):
                 def getter(
                     val, field_obj=field_obj, field_name=field_name, d_kwargs=d_kwargs
                 ):
-                    return field_obj.deserialize(
-                        val,
-                        field_name,
-                        data,
-                        **d_kwargs,
-                    )
+                    pass
 
                 value = self._call_and_store(
                     getter_func=getter,
@@ -768,8 +759,7 @@ class Schema(metaclass=SchemaMeta):
         .. versionchanged:: 4.0.0
             Rename ``json_module`` parameter to ``s``.
         """
-        data = self.opts.render_module.loads(s, **kwargs)
-        return self.load(data, many=many, partial=partial, unknown=unknown)
+        pass
 
     def _run_validator(
         self,
